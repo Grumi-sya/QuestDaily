@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.questdaily.godtier'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.questdaily.godtier'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+
+        // Nu sunt incluse biblioteci native în proiect; filtrele păstrează ABI-urile cerute.
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+}

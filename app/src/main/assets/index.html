@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QuestDaily God Tier — 100.000 XP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        void: '#070910',
+                        surface: '#101524',
+                        surfaceAlt: '#171e33',
+                        accent: '#8b5cf6',
+                        gold: '#f59e0b'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #070910;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Animație plutitoare pentru XP */
+        @keyframes xpFloat {
+            0% { opacity: 1; transform: translateY(0) scale(0.85); }
+            50% { opacity: 1; transform: translateY(-28px) scale(1.12); }
+            100% { opacity: 0; transform: translateY(-58px) scale(1); }
+        }
+
+        .xp-floater {
+            position: fixed;
+            pointer-events: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            z-index: 100;
+            animation: xpFloat 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Bara principală de progres spre 100.000 XP */
+        .god-progress-bar {
+            background: linear-gradient(90deg, #b45309 0%, #8b5cf6 42%, #06b6d4 76%, #fde047 100%);
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Luciu subtil pentru rangurile înalte */
+        @keyframes divinePulse {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.45)); }
+            50% { filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.75)); }
+        }
+
+        .divine-glow {
+            animation: divinePulse 2.6s ease-in-out infinite;
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.88); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-pop {
+            animation: modalPop 0.25s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #26304d; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-black selection:bg-violet-600 selection:text-white">
+
+    <!-- Container mobil -->
+    <div class="w-full max-w-md min-h-screen bg-void flex flex-col relative border-x border-slate-800/70 shadow-2xl pb-24">
+
+        <!-- HEADER: Rang curent, Emblema SVG, XP spre 100.000 XP & Skip săptămânal -->
+        <header class="sticky top-0 z-30 bg-void/95 backdrop-blur-md border-b border-slate-800/80 px-4 pt-4 pb-3.5 rounded-b-3xl shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Emblema Rangului + Nume Rang & Nivel -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="header-rank-badge" class="w-14 h-14 flex-shrink-0 flex items-center justify-center rounded-2xl bg-surface border border-slate-700/80 shadow-inner">
+                        <!-- SVG rang randat dinamic -->
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="header-rank-name" class="font-display font-bold text-base text-white truncate">Bronze</span>
+                            <span id="header-level-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                                LVL 1
+                            </span>
+                            <span id="header-lb-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                #12
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 truncate">
+                            <span id="header-total-xp" class="font-display font-bold text-amber-300">0</span>
+                            <span class="text-slate-500"> / 100.000 XP</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Token Skip Săptămânal + Sunet + Zi Nouă -->
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <div id="weekly-skip-pill" title="Ai 1 Skip gratuit pe săptămână pentru orice task"
+                        class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-display font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-forward-step text-[11px]"></i>
+                        <span id="weekly-skip-count">1</span>
+                    </div>
+
+                    <button onclick="toggleSound()" title="Sunet"
+                        class="w-9 h-9 rounded-xl bg-surface border border-slate-800 flex items-center justify-center text-slate-300 active:scale-95 transition">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+
+                    <button onclick="openNewDayModal()" title="Începe o zi nouă (resetează task-urile zilnice)"
+                        class="w-9 h-9 rounded-xl bg-surface border border-slate-800 flex items-center justify-center text-amber-400 hover:bg-surfaceAlt active:scale-95 transition">
+                        <i class="fa-solid fa-sun text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner notificare reminder activă în aplicație -->
+            <div id="reminder-alert-banner" class="hidden mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-violet-600/20 to-cyan-500/20 border border-amber-400/50 items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i class="fa-solid fa-bell text-amber-300 text-xs flex-shrink-0"></i>
+                    <p id="reminder-alert-text" class="text-xs font-medium text-white truncate">Reminder task!</p>
+                </div>
+                <button type="button" onclick="dismissReminderBanner()" class="text-[11px] font-display font-bold px-2.5 py-1 rounded-xl bg-slate-900/90 text-amber-300 border border-amber-400/30 flex-shrink-0">
+                    OK
+                </button>
+            </div>
+
+            <!-- Bară Nivel Curent -->
+            <div class="mt-3">
+                <div class="flex justify-between text-[11px] font-medium mb-1">
+                    <span class="text-slate-400">Progres Nivel <span id="lvl-label-num" class="text-slate-200 font-semibold">1</span></span>
+                    <span class="font-display text-violet-300">
+                        <span id="lvl-current-xp">0</span> / <span id="lvl-needed-xp">500</span> XP
+                    </span>
+                </div>
+                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                    <div id="lvl-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Bară Drumul spre God Tier (100.000 XP) -->
+            <div class="mt-2.5">
+                <div class="flex justify-between text-[10px] font-semibold uppercase tracking-wider mb-1">
+                    <span class="text-amber-400/90 flex items-center gap-1">
+                        <i class="fa-solid fa-crown text-[9px]"></i> Drumul spre God Tier
+                    </span>
+                    <span id="god-pct-label" class="font-display text-amber-300">0.00%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-amber-500/25">
+                    <div id="god-progress-bar" class="h-full rounded-full god-progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- TAB 1: PROGRAM ZILNIC (10 TASK-URI MICI x 60 XP + 4 TASK-URI MARI x 350 XP) -->
+        <div id="view-tasks" class="flex-1 flex flex-col px-4 pt-4 space-y-4 overflow-y-auto pb-24">
+
+            <!-- Rezumat Program Zilnic -->
+            <section class="grid grid-cols-3 gap-2">
+                <div class="bg-surface border border-slate-800/80 rounded-2xl p-2.5 text-center">
+                    <span class="text-[10px] text-slate-400 uppercase block">XP Azi</span>
+                    <span id="stat-xp-today" class="font-display font-bold text-sm text-amber-300">0 / 2.000</span>
+                </div>
+                <div class="bg-surface border border-slate-800/80 rounded-2xl p-2.5 text-center">
+                    <span class="text-[10px] text-slate-400 uppercase block">Streak</span>
+                    <span id="stat-streak" class="font-display font-bold text-sm text-orange-400">1 🔥</span>
+                </div>
+                <div class="bg-surface border border-slate-800/80 rounded-2xl p-2.5 text-center">
+                    <span class="text-[10px] text-slate-400 uppercase block">Skip Săptămânal</span>
+                    <span id="stat-skip-status" class="font-display font-bold text-sm text-emerald-400">1 Activ</span>
+                </div>
+            </section>
+
+            <!-- Info bar program realist -->
+            <div class="bg-surface/70 border border-slate-800/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Rutină realistă: <strong class="text-slate-200">600 – 1.050 XP/zi</strong></span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="requestBrowserNotificationsPermission()" id="notif-perm-btn"
+                        class="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 font-semibold flex items-center gap-1 transition">
+                        <i class="fa-solid fa-bell text-[10px]"></i>
+                        <span id="notif-perm-label">Notificări</span>
+                    </button>
+                    <span id="save-status-indicator" class="text-emerald-400 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-floppy-disk text-[10px]"></i> Salvat automat
+                    </span>
+                </div>
+            </div>
+
+            <!-- SECȚIUNEA 1: 4 TASK-URI MARI (350 XP FIECARE = 1.400 XP / ZI) -->
+            <section class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-bold text-sm text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-dragon"></i>
+                        <span>Task-uri Mari (350 XP / task)</span>
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <span id="big-tasks-counter" class="text-xs font-display font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            0 / 4 (0 XP)
+                        </span>
+                        <button onclick="openAddTaskModal('big')" title="Adaugă Task Mare"
+                            class="w-7 h-7 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 flex items-center justify-center text-xs active:scale-95 transition">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="big-tasks-list" class="space-y-2">
+                    <!-- Randat dinamic -->
+                </div>
+            </section>
+
+            <!-- SECȚIUNEA 2: 10 TASK-URI MICI (60 XP FIECARE = 600 XP / ZI) -->
+            <section class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display font-bold text-sm text-cyan-300 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>Task-uri Mici (60 XP / task)</span>
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <span id="small-tasks-counter" class="text-xs font-display font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            0 / 10 (0 XP)
+                        </span>
+                        <button onclick="openAddTaskModal('small')" title="Adaugă Task Mic"
+                            class="w-7 h-7 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 flex items-center justify-center text-xs active:scale-95 transition">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="small-tasks-list" class="space-y-2">
+                    <!-- Randat dinamic -->
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: ORAR ZILNIC ÎMPĂRȚIT PE ORE -->
+        <div id="view-schedule" class="hidden flex-1 flex-col px-4 pt-4 space-y-3 overflow-y-auto pb-24">
+            <div class="bg-gradient-to-br from-cyan-950/45 via-surface to-surface border border-cyan-500/30 rounded-3xl p-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Planificator Orar</span>
+                        <h2 class="font-display font-bold text-lg text-white mt-0.5">Orar Zilnic pe Ore</h2>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            Stabilește ce faci pe fiecare oră și primești reminder la ora exactă.
+                        </p>
+                    </div>
+                    <button type="button" onclick="openAddScheduleModal()"
+                        class="px-3 py-2 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-display font-bold flex-shrink-0 active:scale-95 transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Oră
+                    </button>
+                </div>
+            </div>
+
+            <div id="hourly-schedule-list" class="space-y-2">
+                <!-- Randat dinamic pe ore -->
+            </div>
+        </div>
+
+        <!-- TAB 3: RANGURI & TEXTURI (BRONZE -> SILVER -> GOLD -> PLATINUM -> EPIC -> MYTHIC -> GOD TIER 100.000 XP) -->
+        <div id="view-ranks" class="hidden flex-1 flex-col px-4 pt-4 space-y-3 overflow-y-auto pb-24">
+            <div class="bg-gradient-to-br from-violet-950/45 via-surface to-surface border border-violet-500/30 rounded-3xl p-4">
+                <span class="text-[10px] uppercase tracking-wider text-violet-300 font-bold">Embleme & Praguri</span>
+                <h2 class="font-display font-bold text-lg text-white mt-0.5">Ranguri până la God Tier</h2>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Fiecare rang are o emblemă SVG texturată dedicată. Pragul suprem este <strong class="text-amber-300">God Tier (100.000 XP)</strong>.
+                </p>
+            </div>
+            <div id="ranks-gallery-list" class="space-y-2.5">
+                <!-- Randat dinamic -->
+            </div>
+        </div>
+
+        <!-- TAB 3: CLASAMENT & PRIETENI (CONTINUĂ ȘI DUPĂ GOD TIER - 100.000 XP) -->
+        <div id="view-leaderboard" class="hidden flex-1 flex-col px-4 pt-4 space-y-3 overflow-y-auto pb-24">
+            <div class="bg-gradient-to-br from-amber-950/45 via-surface to-surface border border-amber-500/30 rounded-3xl p-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Clasament & Prieteni</span>
+                        <h2 id="lb-banner-title" class="font-display font-bold text-lg text-white mt-0.5">Poziția ta: #12</h2>
+                        <p id="lb-banner-sub" class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            Poți urca în clasament atât înainte, cât și după atingerea pragului de 100.000 XP.
+                        </p>
+                    </div>
+                    <div class="flex flex-col gap-1.5 flex-shrink-0">
+                        <button onclick="openHeroProfileModal()" title="Schimbă numele de erou"
+                            class="px-3 py-2 rounded-2xl bg-surfaceAlt hover:bg-slate-800 border border-slate-700 text-xs font-display font-bold text-slate-200 active:scale-95 transition">
+                            <i class="fa-solid fa-user-pen text-amber-300 mr-1"></i> Profil
+                        </button>
+                        <button onclick="openFriendsModal()" title="Invită și sincronizează prieteni"
+                            class="px-3 py-2 rounded-2xl bg-violet-600/25 hover:bg-violet-600/35 border border-violet-500/50 text-xs font-display font-bold text-violet-200 active:scale-95 transition">
+                            <i class="fa-solid fa-user-plus text-cyan-300 mr-1"></i> Prieteni
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bară rapidă pentru a aduce un prieten direct din Clasament -->
+            <div class="bg-surface/85 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-xs font-display font-bold text-white truncate">Adu un prieten în joc</p>
+                    <p id="friends-count-summary" class="text-[11px] text-slate-400 truncate">0 prieteni adăugați • vezi progresul lor aici</p>
+                </div>
+                <button onclick="openFriendsModal()"
+                    class="px-3 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white text-xs font-display font-bold flex-shrink-0 active:scale-95 transition">
+                    + Invită / Cod
+                </button>
+            </div>
+
+            <div id="leaderboard-list" class="space-y-2">
+                <!-- Clasamentul este randat dinamic -->
+            </div>
+        </div>
+
+        <!-- BARA DE NAVIGARE JOS (4 TAB-URI: ZILNIC, ORAR, RANGURI, CLASAMENT) -->
+        <nav class="fixed bottom-0 left-0 right-0 flex justify-center z-30 pointer-events-none">
+            <div class="w-full max-w-md bg-void/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-2.5 pointer-events-auto grid grid-cols-4 gap-1.5 shadow-2xl">
+                <button onclick="switchTab('tasks')" id="nav-btn-tasks"
+                    class="py-2.5 rounded-2xl flex items-center justify-center gap-1 text-[10px] font-display font-bold bg-violet-600/20 text-violet-300 border border-violet-500/40 transition">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Zilnic</span>
+                </button>
+                <button onclick="switchTab('schedule')" id="nav-btn-schedule"
+                    class="py-2.5 rounded-2xl flex items-center justify-center gap-1 text-[10px] font-display font-bold text-slate-400 hover:text-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-clock text-cyan-400"></i>
+                    <span>Orar</span>
+                </button>
+                <button onclick="switchTab('ranks')" id="nav-btn-ranks"
+                    class="py-2.5 rounded-2xl flex items-center justify-center gap-1 text-[10px] font-display font-bold text-slate-400 hover:text-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                    <span>Ranguri</span>
+                </button>
+                <button onclick="switchTab('leaderboard')" id="nav-btn-leaderboard"
+                    class="py-2.5 rounded-2xl flex items-center justify-center gap-1 text-[10px] font-display font-bold text-slate-400 hover:text-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-trophy text-yellow-400"></i>
+                    <span>Top</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- MODAL ADĂUGARE TASK (CU REGULA PROGRAMULUI ZILNIC + ORĂ REMINDER) -->
+        <div id="add-task-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm bg-surface border border-slate-700 rounded-3xl p-5 modal-pop">
+                <h3 class="font-display font-bold text-base text-white mb-1">Scrie un Task Nou</h3>
+                <p id="add-task-slot-info" class="text-xs text-cyan-300 mb-2.5 font-medium"></p>
+
+                <!-- Regula programului zilnic afișată în meniul în care jucătorul își scrie task-urile -->
+            <div class="mb-3.5 p-3 rounded-2xl bg-slate-950/90 border border-violet-500/30 text-[11px] text-slate-300 space-y-1 leading-relaxed">
+                <p class="font-display font-bold text-violet-300 uppercase tracking-wider text-[10px]">Regula Programului Zilnic</p>
+                <p>• <strong class="text-cyan-300">Max. 20 task-uri mici × 60 XP</strong> = 1.200 XP / zi</p>
+                <p>• <strong class="text-amber-300">Max. 4 task-uri mari × 350 XP</strong> = 1.400 XP / zi</p>
+                <p>• Total maxim program: <strong class="text-white">2.600 XP / zi</strong> (fără cap rigid pe XP; rutină realistă: ~600 – 1.050 XP/zi)</p>
+            </div>
+
+                <form id="add-task-form" onsubmit="handleAddTaskSubmit(event)" class="space-y-3">
+                    <input type="hidden" id="add-task-type" value="small">
+                    <div>
+                        <label for="new-task-title" class="block text-xs font-medium text-slate-300 mb-1.5">Denumire task</label>
+                        <input type="text" id="new-task-title" required maxlength="80" placeholder="Scrie task-ul tău..."
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label for="new-task-reminder-time" class="block text-xs font-medium text-slate-300 mb-1.5">Oră reminder notificare (opțional)</label>
+                        <input type="time" id="new-task-reminder-time"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="closeAddTaskModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+                            Anulează
+                        </button>
+                        <button type="submit" class="py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white text-xs font-display font-bold">
+                            Adaugă Task
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL ADĂUGARE / SETARE BLOC ORAR ÎN ORARUL ZILNIC -->
+        <div id="add-schedule-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm bg-surface border border-slate-700 rounded-3xl p-5 modal-pop">
+                <h3 class="font-display font-bold text-base text-white mb-1">Adaugă în Orarul Zilnic</h3>
+                <p class="text-xs text-slate-400 mb-3">Alege ora și activitatea pe care vrei să o primești ca reminder.</p>
+                <form onsubmit="handleAddScheduleSubmit(event)" class="space-y-3">
+                    <div>
+                        <label for="schedule-hour-select" class="block text-xs font-medium text-slate-300 mb-1.5">Ora</label>
+                        <select id="schedule-hour-select"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <!-- Populat dinamic 00:00 - 23:00 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="schedule-activity-input" class="block text-xs font-medium text-slate-300 mb-1.5">Activitate / Task pentru această oră</label>
+                        <input type="text" id="schedule-activity-input" required maxlength="80" placeholder="Ex: Studiu / Antrenament / Citit..."
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="closeAddScheduleModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+                            Anulează
+                        </button>
+                        <button type="submit" class="py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 text-white text-xs font-display font-bold">
+                            Salvează Ora
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL PRIETENI & PARTAJARE PROGRES -->
+        <div id="friends-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm max-h-[88vh] overflow-y-auto bg-surface border border-slate-700 rounded-3xl p-5 modal-pop space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white">Prieteni & Progres</h3>
+                        <p class="text-[11px] text-slate-400">Trimite codul tău și adaugă codul prietenilor.</p>
+                    </div>
+                    <button onclick="closeFriendsModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Codul tău de partajare -->
+                <div class="p-3 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-2">
+                    <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">Codul tău de progres</span>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="my-share-code-input" readonly
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-amber-200 focus:outline-none">
+                        <button type="button" onclick="copyMyShareCode()"
+                            class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-display font-bold flex-shrink-0 active:scale-95 transition">
+                            Copiază
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Adăugare / actualizare prieten după cod -->
+                <form onsubmit="importFriendCode(event)" class="p-3 rounded-2xl bg-slate-950/90 border border-violet-500/30 space-y-2.5">
+                    <label for="friend-code-input" class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold block">
+                        Adaugă sau actualizează un prieten
+                    </label>
+                    <input type="text" id="friend-code-input" required placeholder="Lipește codul prietenului (QDG#...)"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
+                    <button type="submit"
+                        class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-display font-bold active:scale-95 transition">
+                        Adaugă Prieten în Clasament
+                    </button>
+                </form>
+
+                <!-- Lista prietenilor adăugați și progresul lor detaliat -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-display font-bold text-slate-300">Prietenii tăi (<span id="modal-friends-count">0</span>)</span>
+                    </div>
+                    <div id="friends-progress-list" class="space-y-2">
+                        <!-- Randat dinamic -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL PROFIL EROU PENTRU CLASAMENT -->
+        <div id="hero-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm bg-surface border border-slate-700 rounded-3xl p-5 modal-pop">
+                <h3 class="font-display font-bold text-base text-white mb-1">Profil Clasament</h3>
+                <p class="text-xs text-slate-400 mb-3">Alege numele afișat în clasament.</p>
+                <form onsubmit="saveHeroProfile(event)" class="space-y-4">
+                    <input type="text" id="hero-name-input" required maxlength="24" placeholder="Numele tău"
+                        class="w-full px-3.5 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="closeHeroProfileModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+                            Anulează
+                        </button>
+                        <button type="submit" class="py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-display font-bold">
+                            Salvează
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL ZI NOUĂ -->
+        <div id="newday-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm bg-surface border border-slate-700 rounded-3xl p-6 text-center modal-pop">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl mb-3">
+                    <i class="fa-solid fa-sun"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-white">Începi o zi nouă?</h3>
+                <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    Cele 4 task-uri mari și 10 task-uri mici se vor reseta pentru astăzi. <strong class="text-slate-200">XP-ul total, nivelul și token-ul Skip săptămânal rămân salvate.</strong>
+                </p>
+                <div class="grid grid-cols-2 gap-2.5 mt-5">
+                    <button onclick="closeNewDayModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+                        Anulează
+                    </button>
+                    <button onclick="confirmNewDay()" class="py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-display font-bold">
+                        Zi Nouă
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL LEVEL UP / RANG NOU -->
+        <div id="levelup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-5">
+            <div class="w-full max-w-sm bg-gradient-to-b from-slate-900 to-surface border-2 border-amber-400/80 rounded-3xl p-6 text-center modal-pop">
+                <div id="levelup-badge-box" class="w-20 h-20 mx-auto mb-3 flex items-center justify-center divine-glow"></div>
+                <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Progres Deblocat</span>
+                <h2 id="levelup-heading" class="font-display font-bold text-2xl text-white mt-0.5">LEVEL UP!</h2>
+                <p class="text-xs text-slate-300 mt-1.5">
+                    Nivel <strong id="levelup-lvl-val" class="text-violet-300 text-sm">2</strong> • Rang: <strong id="levelup-rank-val" class="text-amber-300 text-sm">Bronze</strong>
+                </p>
+                <button onclick="closeLevelUpModal()" class="w-full mt-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-display font-bold text-sm active:scale-95 transition">
+                    Continuă
+                </button>
+            </div>
+        </div>
+
+        <!-- TOAST -->
+        <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+            Notificare
+        </div>
+
+    </div>
+
+    <script>
+        // =====================================================================
+        // CONSTANTE PROGRAM ZILNIC & RANGURI (PÂNĂ LA GOD TIER - 100.000 XP)
+        // =====================================================================
+        const SMALL_TASK_XP = 60;      // 20 task-uri mici * 60 XP = 1.200 XP / zi
+        const BIG_TASK_XP   = 350;     // 4 task-uri mari * 350 XP = 1.400 XP / zi
+        const MAX_SMALL_TASKS = 20;
+        const MAX_BIG_TASKS   = 4;
+        const MAX_DAILY_XP  = (MAX_SMALL_TASKS * SMALL_TASK_XP) + (MAX_BIG_TASKS * BIG_TASK_XP); // 2.600 XP / zi
+        const GOD_TIER_XP   = 100000;  // Pragul suprem God Tier: 100.000 XP
+
+        // Rivali în clasament (inclusiv titani post-God Tier ca să poți urca în continuare și după 100.000 XP)
+        const BASE_RIVALS = [
+            { id: 'rv1',  name: 'Novice_01',     totalXp: 1200 },
+            { id: 'rv2',  name: 'IronStride',    totalXp: 4800 },
+            { id: 'rv3',  name: 'SilverVanguard',totalXp: 11500 },
+            { id: 'rv4',  name: 'GoldHorizon',   totalXp: 21000 },
+            { id: 'rv5',  name: 'PlatPulse',     totalXp: 36500 },
+            { id: 'rv6',  name: 'EpicForge',     totalXp: 56000 },
+            { id: 'rv7',  name: 'MythicOath',    totalXp: 82000 },
+            { id: 'rv8',  name: 'AscendantI',    totalXp: 104500 },
+            { id: 'rv9',  name: 'AscendantII',   totalXp: 115000 },
+            { id: 'rv10', name: 'CelestialV',    totalXp: 130000 },
+            { id: 'rv11', name: 'OverlordOmega', totalXp: 150000 }
+        ];
+
+        // Ranguri cu praguri de XP și niveluri calibrate pe termen lung (6+ luni la ritm realist)
+        const RANKS = [
+            {
+                id: 'bronze',
+                name: 'Bronze',
+                minXp: 0,
+                minLevel: 1,
+                subtitle: '0 XP • Începutul disciplinei',
+                accentClass: 'text-amber-600',
+                badgeBg: 'bg-amber-950/50 border-amber-700/40'
+            },
+            {
+                id: 'silver',
+                name: 'Silver',
+                minXp: 6500,
+                minLevel: 8,
+                subtitle: '6.500 XP • Ritm constant stabilit',
+                accentClass: 'text-slate-300',
+                badgeBg: 'bg-slate-800/70 border-slate-500/40'
+            },
+            {
+                id: 'gold',
+                name: 'Gold',
+                minXp: 16500,
+                minLevel: 16,
+                subtitle: '16.500 XP • Obiceiuri solide zilnice',
+                accentClass: 'text-yellow-400',
+                badgeBg: 'bg-yellow-950/40 border-yellow-500/40'
+            },
+            {
+                id: 'platinum',
+                name: 'Platinum',
+                minXp: 30000,
+                minLevel: 25,
+                subtitle: '30.000 XP • Execuție de înaltă precizie',
+                accentClass: 'text-cyan-300',
+                badgeBg: 'bg-cyan-950/40 border-cyan-400/40'
+            },
+            {
+                id: 'epic',
+                name: 'Epic',
+                minXp: 48000,
+                minLevel: 35,
+                subtitle: '48.000 XP • Reziliență pe termen lung',
+                accentClass: 'text-purple-400',
+                badgeBg: 'bg-purple-950/50 border-purple-500/40'
+            },
+            {
+                id: 'mythic',
+                name: 'Mythic',
+                minXp: 72000,
+                minLevel: 46,
+                subtitle: '72.000 XP • Aproape de ascensiunea supremă',
+                accentClass: 'text-rose-400',
+                badgeBg: 'bg-rose-950/50 border-rose-500/40'
+            },
+            {
+                id: 'god_tier',
+                name: 'God Tier',
+                minXp: 100000,
+                minLevel: 60,
+                subtitle: '100.000 XP • Maestria supremă (min. ~6 luni)',
+                accentClass: 'text-yellow-200',
+                badgeBg: 'bg-gradient-to-br from-amber-500/25 via-purple-600/25 to-cyan-500/20 border-amber-300/60'
+            }
+        ];
+
+        // Generează emblema SVG texturată pentru fiecare rang
+        function getRankTextureSVG(rankId, sizePx = 44) {
+            const s = sizePx;
+            switch (rankId) {
+                case 'bronze':
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="brzGrad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="50%" stop-color="#b45309"/>
+                                <stop offset="100%" stop-color="#78350f"/>
+                            </linearGradient>
+                            <pattern id="brzGrain" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                                <line x1="0" y1="0" x2="0" y2="6" stroke="#fde68a" stroke-opacity="0.16" stroke-width="1.5"/>
+                            </pattern>
+                        </defs>
+                        <path d="M32 6L52 15V33C52 45.8 43.4 55.2 32 59C20.6 55.2 12 45.8 12 33V15L32 6Z" fill="url(#brzGrad)" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1.5"/>
+                        <path d="M32 6L52 15V33C52 45.8 43.4 55.2 32 59C20.6 55.2 12 45.8 12 33V15L32 6Z" fill="url(#brzGrain)"/>
+                        <circle cx="32" cy="32" r="10" fill="#451a03" fill-opacity="0.45" stroke="#fcd34d" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <path d="M28 32L31 35L37 28" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>`;
+
+                case 'silver':
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="slvGrad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#f8fafc"/>
+                                <stop offset="45%" stop-color="#94a3b8"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </linearGradient>
+                            <pattern id="slvBrush" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+                                <rect width="8" height="2" fill="#ffffff" fill-opacity="0.18"/>
+                            </pattern>
+                        </defs>
+                        <polygon points="32,5 54,16 50,42 32,59 14,42 10,16" fill="url(#slvGrad)" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <polygon points="32,5 54,16 50,42 32,59 14,42 10,16" fill="url(#slvBrush)"/>
+                        <path d="M32 17L36 27L47 28L38.5 35L41 46L32 40L23 46L25.5 35L17 28L28 27L32 17Z" fill="#1e293b" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.2"/>
+                    </svg>`;
+
+                case 'gold':
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="gldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="45%" stop-color="#eab308"/>
+                                <stop offset="100%" stop-color="#a16207"/>
+                            </linearGradient>
+                            <pattern id="gldMesh" width="8" height="8" patternUnits="userSpaceOnUse">
+                                <path d="M0 8L8 0M-2 2L2 -2M6 10L10 6" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+                            </pattern>
+                        </defs>
+                        <path d="M32 4L55 15V34C55 47.5 45 56.5 32 60C19 56.5 9 47.5 9 34V15L32 4Z" fill="url(#gldGrad)" stroke="#fef9c3" stroke-width="1.6"/>
+                        <path d="M32 4L55 15V34C55 47.5 45 56.5 32 60C19 56.5 9 47.5 9 34V15L32 4Z" fill="url(#gldMesh)"/>
+                        <path d="M20 38L23 24L32 32L41 24L44 38H20Z" fill="#713f12" fill-opacity="0.4" stroke="#fef9c3" stroke-width="1.6" stroke-linejoin="round"/>
+                    </svg>`;
+
+                case 'platinum':
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="pltGrad" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ecfeff"/>
+                                <stop offset="45%" stop-color="#22d3ee"/>
+                                <stop offset="100%" stop-color="#0284c7"/>
+                            </linearGradient>
+                            <pattern id="pltFacet" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M0 6L6 0L12 6L6 12Z" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <polygon points="32,4 56,20 48,50 32,60 16,50 8,20" fill="url(#pltGrad)" stroke="#cffafe" stroke-width="1.6"/>
+                        <polygon points="32,4 56,20 48,50 32,60 16,50 8,20" fill="url(#pltFacet)"/>
+                        <polygon points="32,17 43,32 32,47 21,32" fill="#083344" fill-opacity="0.4" stroke="#ecfeff" stroke-width="1.5"/>
+                    </svg>`;
+
+                case 'epic':
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="epcGrad" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#e879f9"/>
+                                <stop offset="50%" stop-color="#8b5cf6"/>
+                                <stop offset="100%" stop-color="#4c1d95"/>
+                            </linearGradient>
+                            <pattern id="epcArcane" width="10" height="10" patternUnits="userSpaceOnUse">
+                                <circle cx="5" cy="5" r="3" stroke="#f5d0fe" stroke-opacity="0.2" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <path d="M32 3L56 14L52 42L32 61L12 42L8 14L32 3Z" fill="url(#epcGrad)" stroke="#f0abfc" stroke-width="1.7"/>
+                        <path d="M32 3L56 14L52 42L32 61L12 42L8 14L32 3Z" fill="url(#epcArcane)"/>
+                        <path d="M32 15L44 32L32 49L20 32L32 15Z" fill="#2e1065" fill-opacity="0.5" stroke="#fae8ff" stroke-width="1.5"/>
+                        <circle cx="32" cy="32" r="5" fill="#f5d0fe"/>
+                    </svg>`;
+
+                case 'mythic':
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="mytGrad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fda4af"/>
+                                <stop offset="45%" stop-color="#f43f5e"/>
+                                <stop offset="100%" stop-color="#7e22ce"/>
+                            </linearGradient>
+                            <pattern id="mytFlame" width="10" height="10" patternUnits="userSpaceOnUse">
+                                <path d="M5 0C7 3 7 7 5 10C3 7 3 3 5 0Z" fill="#ffe4e6" fill-opacity="0.18"/>
+                            </pattern>
+                        </defs>
+                        <path d="M32 3L57 16L53 43L32 61L11 43L7 16L32 3Z" fill="url(#mytGrad)" stroke="#fecdd3" stroke-width="1.8"/>
+                        <path d="M32 3L57 16L53 43L32 61L11 43L7 16L32 3Z" fill="url(#mytFlame)"/>
+                        <path d="M22 21L32 14L42 21L38 44L32 50L26 44L22 21Z" fill="#4c0519" fill-opacity="0.45" stroke="#fff1f2" stroke-width="1.5"/>
+                        <circle cx="32" cy="30" r="4.5" fill="#fde047"/>
+                    </svg>`;
+
+                case 'god_tier':
+                default:
+                    return `
+                    <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="godGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fef9c3"/>
+                                <stop offset="30%" stop-color="#facc15"/>
+                                <stop offset="65%" stop-color="#c084fc"/>
+                                <stop offset="100%" stop-color="#22d3ee"/>
+                            </linearGradient>
+                            <pattern id="godCelestial" width="8" height="8" patternUnits="userSpaceOnUse">
+                                <circle cx="4" cy="4" r="1.3" fill="#ffffff" fill-opacity="0.35"/>
+                            </pattern>
+                        </defs>
+                        <circle cx="32" cy="32" r="28" fill="#fef08a" fill-opacity="0.12"/>
+                        <path d="M32 3L56 15L54 43L32 61L10 43L8 15L32 3Z" fill="url(#godGrad)" stroke="#ffffff" stroke-width="2"/>
+                        <path d="M32 3L56 15L54 43L32 61L10 43L8 15L32 3Z" fill="url(#godCelestial)"/>
+                        <path d="M18 39L21 22L28 29L32 17L36 29L43 22L46 39H18Z" fill="#090d16" fill-opacity="0.55" stroke="#fef9c3" stroke-width="1.6" stroke-linejoin="round"/>
+                    </svg>`;
+            }
+        }
+
+        // =====================================================================
+        // STAREA APLICAȚIEI & PERSISTENȚĂ LOCALĂ
+        // =====================================================================
+        function createDefaultTasks() {
+            // Fără task-uri predefinite: jucătorul își scrie și își alege singur task-urile
+            return [];
+        }
+
+        function createDefaultScheduleSlots() {
+            // Blocuri orare zilnice goale implicit, completabile pe ore de jucător
+            const slots = [];
+            for (let h = 6; h <= 23; h++) {
+                const hh = String(h).padStart(2, '0');
+                slots.push({
+                    id: `hr_${hh}`,
+                    hour: `${hh}:00`,
+                    activity: '',
+                    reminderEnabled: true,
+                    lastNotifiedDate: ''
+                });
+            }
+            return slots;
+        }
+
+        function getWeekKey(dateObj = new Date()) {
+            const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return `${d.getUTCFullYear()}-W${weekNo}`;
+        }
+
+        let state = {
+            heroName: 'Erou Zilnic',
+            totalXp: 0,
+            streak: 1,
+            soundEnabled: true,
+            lastActiveDate: new Date().toDateString(),
+            currentWeekKey: getWeekKey(),
+            weeklySkipAvailable: 1, // 1 skip pe săptămână pentru orice task
+            friends: [], // Prieteni adăugați: { id, name, totalXp, level, streak, updatedAt }
+            tasks: createDefaultTasks(),
+            scheduleSlots: createDefaultScheduleSlots()
+        };
+
+        let activeTab = 'tasks';
+        let triggeredRemindersToday = {};
+        // CURBA DE NIVEL (PENTRU 100.000 XP ÎN MINIMUM ~6 LUNI)
+        // =====================================================================
+        function getXpForLevelSpan(lvl) {
+            // Creștere treptată astfel încât 100.000 XP să fie ~Nivel 60-65
+            return 500 + (lvl - 1) * 45;
+        }
+
+        function getLevelProgress(totalXp) {
+            let level = 1;
+            let remaining = Math.max(0, totalXp);
+            let needed = getXpForLevelSpan(level);
+
+            while (remaining >= needed) {
+                remaining -= needed;
+                level += 1;
+                needed = getXpForLevelSpan(level);
+            }
+
+            return {
+                level,
+                currentLevelXp: remaining,
+                neededLevelXp: needed
+            };
+        }
+
+        function getCurrentRank(totalXp) {
+            let activeRank = RANKS[0];
+            for (let i = 0; i < RANKS.length; i++) {
+                if (totalXp >= RANKS[i].minXp) {
+                    activeRank = RANKS[i];
+                }
+            }
+            return activeRank;
+        }
+
+        function getLeaderboardEntries() {
+            const entries = BASE_RIVALS.map(r => {
+                const lvlInfo = getLevelProgress(r.totalXp);
+                const rank = getCurrentRank(r.totalXp);
+                return {
+                    id: r.id,
+                    name: r.name,
+                    totalXp: r.totalXp,
+                    level: lvlInfo.level,
+                    streak: null,
+                    rankName: rank.name,
+                    rankId: rank.id,
+                    isUser: false,
+                    isFriend: false
+                };
+            });
+
+            const friendList = Array.isArray(state.friends) ? state.friends : [];
+            friendList.forEach(f => {
+                const lvlInfo = getLevelProgress(f.totalXp);
+                const rank = getCurrentRank(f.totalXp);
+                entries.push({
+                    id: f.id,
+                    name: f.name,
+                    totalXp: f.totalXp,
+                    level: lvlInfo.level,
+                    streak: f.streak || 1,
+                    rankName: rank.name,
+                    rankId: rank.id,
+                    isUser: false,
+                    isFriend: true
+                });
+            });
+
+            const userLvl = getLevelProgress(state.totalXp);
+            const userRank = getCurrentRank(state.totalXp);
+            entries.push({
+                id: 'user',
+                name: state.heroName || 'Erou Zilnic',
+                totalXp: state.totalXp,
+                level: userLvl.level,
+                streak: state.streak,
+                rankName: userRank.name,
+                rankId: userRank.id,
+                isUser: true,
+                isFriend: false
+            });
+
+            entries.sort((a, b) => {
+                if (b.totalXp !== a.totalXp) return b.totalXp - a.totalXp;
+                return a.isUser ? -1 : 1;
+            });
+
+            return entries.map((item, idx) => ({
+                ...item,
+                position: idx + 1
+            }));
+        }
+
+        function buildShareCode() {
+            const cleanName = (state.heroName || 'Erou Zilnic').replace(/\|/g, '-').trim();
+            const lvlInfo = getLevelProgress(state.totalXp);
+            return `QDG#${cleanName}|${lvlInfo.level}|${state.totalXp}|${state.streak}`;
+        }
+
+        function openFriendsModal() {
+            document.getElementById('my-share-code-input').value = buildShareCode();
+            document.getElementById('friend-code-input').value = '';
+            renderFriendsModalList();
+
+            const modal = document.getElementById('friends-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFriendsModal() {
+            const modal = document.getElementById('friends-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyMyShareCode() {
+            const input = document.getElementById('my-share-code-input');
+            input.select();
+            input.setSelectionRange(0, input.value.length);
+            try {
+                document.execCommand('copy');
+                showToast('Codul tău a fost copiat!');
+            } catch (_) {
+                showToast('Selectează și copiază codul din casetă.');
+            }
+        }
+
+        function importFriendCode(event) {
+            event.preventDefault();
+            const raw = document.getElementById('friend-code-input').value.trim();
+            const markerIdx = raw.indexOf('QDG#');
+            if (markerIdx === -1) {
+                showToast('Cod invalid! Trebuie să conțină QDG#...');
+                return;
+            }
+
+            const payload = raw.slice(markerIdx + 4);
+            const parts = payload.split('|');
+            if (parts.length < 3) {
+                showToast('Formatul codului este incomplet.');
+                return;
+            }
+
+            const friendName = (parts[0] || '').trim().slice(0, 24);
+            const parsedXp = parseInt(parts[2], 10);
+            const parsedStreak = parts.length >= 4 ? parseInt(parts[3], 10) : 1;
+
+            if (!friendName || Number.isNaN(parsedXp) || parsedXp < 0) {
+                showToast('Datele din codul prietenului nu sunt valide.');
+                return;
+            }
+
+            const safeXp = Math.min(parsedXp, 99999999);
+            const safeStreak = Number.isNaN(parsedStreak) || parsedStreak < 1 ? 1 : Math.min(parsedStreak, 9999);
+            const lvlInfo = getLevelProgress(safeXp);
+
+            if (!Array.isArray(state.friends)) state.friends = [];
+            const existingIdx = state.friends.findIndex(f => f.name.toLowerCase() === friendName.toLowerCase());
+
+            const friendRecord = {
+                id: existingIdx >= 0 ? state.friends[existingIdx].id : `fr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name: friendName,
+                totalXp: safeXp,
+                level: lvlInfo.level,
+                streak: safeStreak,
+                updatedAt: new Date().toLocaleDateString('ro-RO')
+            };
+
+            if (existingIdx >= 0) {
+                state.friends[existingIdx] = friendRecord;
+                showToast(`Progresul lui ${friendName} a fost actualizat!`);
+            } else {
+                state.friends.push(friendRecord);
+                showToast(`${friendName} a fost adăugat în joc!`);
+            }
+
+            saveState();
+            renderAll();
+            renderFriendsModalList();
+            document.getElementById('friend-code-input').value = '';
+        }
+
+        function removeFriend(friendId) {
+            if (!Array.isArray(state.friends)) return;
+            state.friends = state.friends.filter(f => f.id !== friendId);
+            saveState();
+            renderAll();
+            renderFriendsModalList();
+            showToast('Prieten eliminat din listă.');
+        }
+
+        function renderFriendsModalList() {
+            const list = Array.isArray(state.friends) ? state.friends : [];
+            document.getElementById('modal-friends-count').innerText = list.length;
+
+            const container = document.getElementById('friends-progress-list');
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Încă nu ai adăugat niciun prieten. Trimite-le codul tău și lipește-l pe al lor aici.</p>`;
+                return;
+            }
+
+            const sortedFriends = [...list].sort((a, b) => b.totalXp - a.totalXp);
+            container.innerHTML = sortedFriends.map(f => {
+                const rank = getCurrentRank(f.totalXp);
+                const lvlInfo = getLevelProgress(f.totalXp);
+                const godPct = Math.min(100, (f.totalXp / GOD_TIER_XP) * 100);
+
+                return `
+                <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center flex-shrink-0">
+                                ${getRankTextureSVG(rank.id, 28)}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-display font-bold text-xs text-white truncate">${escapeHtml(f.name)}</p>
+                                <p class="text-[10px] text-slate-400 truncate">
+                                    Lvl ${lvlInfo.level} • ${rank.name} • ${f.streak || 1} 🔥
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="font-display font-bold text-xs text-amber-300">${f.totalXp.toLocaleString('ro-RO')} XP</span>
+                            <button type="button" onclick="removeFriend('${f.id}')" title="Elimină prieten"
+                                class="w-7 h-7 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>Progres spre God Tier (100.000 XP)</span>
+                            <span class="text-cyan-300 font-semibold">${godPct.toFixed(1)}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-violet-500 to-cyan-400" style="width: ${godPct}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            renderHeader();
+            renderTasks();
+            if (activeTab === 'ranks') {
+                renderRanksGallery();
+            } else if (activeTab === 'leaderboard') {
+                renderLeaderboard();
+            }
+        }
+
+        // =====================================================================
+        // SALVARE, ÎNCĂRCARE & RESETARE SĂPTĂMÂNALĂ / ZILNICĂ
+        // =====================================================================
+        const STORAGE_KEY = 'questDailyGodTier_v1';
+        const WINDOW_NAME_PREFIX = 'QDG_STATE_V1:';
+
+        function applyLoadedData(parsed) {
+            if (!parsed || typeof parsed !== 'object') return;
+            const defaultSlots = createDefaultScheduleSlots();
+            const mergedSlots = Array.isArray(parsed.scheduleSlots) && parsed.scheduleSlots.length > 0
+                ? parsed.scheduleSlots
+                : defaultSlots;
+
+            state = {
+                ...state,
+                ...parsed,
+                totalXp: typeof parsed.totalXp === 'number' && !Number.isNaN(parsed.totalXp) ? Math.max(0, parsed.totalXp) : state.totalXp,
+                streak: typeof parsed.streak === 'number' && !Number.isNaN(parsed.streak) ? Math.max(1, parsed.streak) : state.streak,
+                weeklySkipAvailable: typeof parsed.weeklySkipAvailable === 'number' && !Number.isNaN(parsed.weeklySkipAvailable) ? parsed.weeklySkipAvailable : state.weeklySkipAvailable,
+                heroName: typeof parsed.heroName === 'string' && parsed.heroName.trim() ? parsed.heroName.trim() : 'Erou Zilnic',
+                friends: Array.isArray(parsed.friends) ? parsed.friends : [],
+                tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+                scheduleSlots: mergedSlots
+            };
+        }
+
+        function setSaveIndicator(text, isError = false) {
+            const el = document.getElementById('save-status-indicator');
+            if (!el) return;
+            el.className = isError
+                ? 'text-amber-400 font-semibold flex items-center gap-1'
+                : 'text-emerald-400 font-semibold flex items-center gap-1';
+            el.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation' : 'fa-floppy-disk'} text-[10px]"></i> ${text}`;
+        }
+
+        function loadState() {
+            let loaded = false;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    applyLoadedData(JSON.parse(raw));
+                    loaded = true;
+                }
+            } catch (err) {
+                console.error('Eroare la încărcare din localStorage:', err);
+            }
+
+            if (!loaded) {
+                try {
+                    if (typeof window.name === 'string' && window.name.indexOf(WINDOW_NAME_PREFIX) === 0) {
+                        const rawName = window.name.slice(WINDOW_NAME_PREFIX.length);
+                        if (rawName) {
+                            applyLoadedData(JSON.parse(rawName));
+                            loaded = true;
+                        }
+                    }
+                } catch (err) {
+                    console.error('Eroare la încărcare din window.name:', err);
+                }
+            }
+
+            if (!loaded) {
+                saveState();
+            }
+        }
+
+        function saveState() {
+            const serialized = JSON.stringify(state);
+            let savedSomewhere = false;
+
+            try {
+                localStorage.setItem(STORAGE_KEY, serialized);
+                savedSomewhere = true;
+            } catch (err) {
+                console.error('Eroare la salvare în localStorage:', err);
+            }
+
+            try {
+                window.name = WINDOW_NAME_PREFIX + serialized;
+                savedSomewhere = true;
+            } catch (err) {
+                console.error('Eroare la salvare în window.name:', err);
+            }
+
+            setSaveIndicator(savedSomewhere ? 'Salvat automat' : 'Salvare limitată', !savedSomewhere);
+        }
+
+        function syncTimeCycles() {
+            const todayStr = new Date().toDateString();
+            const weekKey = getWeekKey();
+
+            if (state.currentWeekKey !== weekKey) {
+                state.currentWeekKey = weekKey;
+                state.weeklySkipAvailable = 1;
+            }
+
+            if (state.lastActiveDate !== todayStr) {
+                const hadProgressToday = Array.isArray(state.tasks) && state.tasks.some(t => t.completed || t.skipped);
+                if (hadProgressToday) {
+                    state.streak = (state.streak || 1) + 1;
+                }
+                if (Array.isArray(state.tasks)) {
+                    state.tasks.forEach(t => {
+                        t.completed = false;
+                        t.skipped = false;
+                        t.remindedToday = false;
+                    });
+                }
+                if (Array.isArray(state.scheduleSlots)) {
+                    state.scheduleSlots.forEach(s => {
+                        s.lastNotifiedDate = '';
+                    });
+                }
+                triggeredRemindersToday = {};
+                state.lastActiveDate = todayStr;
+            }
+
+            saveState();
+        }
+
+        // =====================================================================
+        // NOTIFICĂRI & REMINDERE PENTRU TASK-URI ȘI ORARUL ZILNIC
+        // =====================================================================
+        function updateNotificationButtonLabel() {
+            const label = document.getElementById('notif-perm-label');
+            if (!label) return;
+            if (typeof Notification === 'undefined') {
+                label.innerText = 'In-App';
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                label.innerText = 'Notif. ON';
+            } else if (Notification.permission === 'denied') {
+                label.innerText = 'Blocate';
+            } else {
+                label.innerText = 'Notificări';
+            }
+        }
+
+        function requestBrowserNotificationsPermission() {
+            if (typeof Notification === 'undefined') {
+                showToast('Reminderele vizuale și sonore în aplicație sunt active.');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                showToast('Notificările de sistem sunt deja activate!');
+                updateNotificationButtonLabel();
+                return;
+            }
+            try {
+                Notification.requestPermission().then(function(perm) {
+                    updateNotificationButtonLabel();
+                    if (perm === 'granted') {
+                        showToast('Notificări activate pentru task-uri și orar!');
+                    } else {
+                        showToast('Reminderele în aplicație rămân active.');
+                    }
+                });
+            } catch (_) {
+                showToast('Reminderele în aplicație sunt active.');
+            }
+        }
+
+        function showReminderAlert(titleText, bodyText) {
+            const banner = document.getElementById('reminder-alert-banner');
+            const textEl = document.getElementById('reminder-alert-text');
+            if (banner && textEl) {
+                textEl.innerText = `${titleText}: ${bodyText}`;
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+            }
+
+            playTone('skip');
+            showToast(`Reminder: ${titleText}`);
+
+            try {
+                if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                    new Notification(titleText, { body: bodyText });
+                }
+            } catch (_) {
+                // Ignorăm restricțiile sistemului de notificări dacă apar
+            }
+        }
+
+        function dismissReminderBanner() {
+            const banner = document.getElementById('reminder-alert-banner');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+        }
+
+        function checkRemindersNow() {
+            const now = new Date();
+            const todayKey = now.toDateString();
+            const currentHourMin = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const currentHourOnly = `${String(now.getHours()).padStart(2, '0')}:00`;
+
+            let stateChanged = false;
+
+            if (Array.isArray(state.tasks)) {
+                state.tasks.forEach(task => {
+                    const isDone = Boolean(task.completed || task.skipped);
+                    if (!isDone && task.reminderTime && currentHourMin >= task.reminderTime) {
+                        const key = `task_${task.id}_${todayKey}`;
+                        if (!triggeredRemindersToday[key] && !task.remindedToday) {
+                            triggeredRemindersToday[key] = true;
+                            task.remindedToday = true;
+                            stateChanged = true;
+                            showReminderAlert(`Task la ${task.reminderTime}`, task.title);
+                        }
+                    }
+                });
+            }
+
+            if (Array.isArray(state.scheduleSlots)) {
+                state.scheduleSlots.forEach(slot => {
+                    const hasActivity = Boolean(slot.activity && slot.activity.trim());
+                    if (hasActivity && slot.reminderEnabled && slot.hour === currentHourOnly) {
+                        const key = `sched_${slot.id}_${todayKey}`;
+                        if (!triggeredRemindersToday[key] && slot.lastNotifiedDate !== todayKey) {
+                            triggeredRemindersToday[key] = true;
+                            slot.lastNotifiedDate = todayKey;
+                            stateChanged = true;
+                            showReminderAlert(`Orar ${slot.hour}`, slot.activity);
+                        }
+                    }
+                });
+            }
+
+            if (stateChanged) {
+                saveState();
+            }
+        }
+
+        function setupMobileAppManifest() {
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#070910"/><path d="M96 20L158 49V105C158 142 132 167 96 177C60 167 34 142 34 105V49L96 20Z" fill="#8b5cf6" stroke="#facc15" stroke-width="6"/><path d="M62 114L69 68L88 87L96 56L104 87L123 68L130 114H62Z" fill="#fde047"/></svg>`;
+                const iconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgIcon)}`;
+
+                const manifestObj = {
+                    name: 'QuestDaily God Tier',
+                    short_name: 'QuestDaily',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#070910',
+                    theme_color: '#070910',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }
+                    ]
+                };
+
+                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestHref = URL.createObjectURL(blob);
+
+                let manifestLink = document.querySelector('link[rel="manifest"]');
+                if (!manifestLink) {
+                    manifestLink = document.createElement('link');
+                    manifestLink.rel = 'manifest';
+                    document.head.appendChild(manifestLink);
+                }
+                manifestLink.href = manifestHref;
+
+                let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+                if (!appleIcon) {
+                    appleIcon = document.createElement('link');
+                    appleIcon.rel = 'apple-touch-icon';
+                    document.head.appendChild(appleIcon);
+                }
+                appleIcon.href = iconUrl;
+            } catch (_) {
+                // Ignoră dacă mediul restricționează Blob/Manifest
+            }
+        }
+
+        function renderRanksGallery() {
+            const container = document.getElementById('ranks-gallery-list');
+            if (!container) return;
+            const currentRank = getCurrentRank(state.totalXp);
+
+            container.innerHTML = RANKS.map(rank => {
+                const unlocked = state.totalXp >= rank.minXp;
+                const isActive = currentRank.id === rank.id;
+                const pctToRank = Math.min(100, Math.round((state.totalXp / Math.max(1, rank.minXp)) * 100));
+
+                return `
+                <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition
+                    ${isActive
+                        ? 'bg-gradient-to-r from-violet-950/60 via-surface to-surface border-amber-400/60 shadow-lg'
+                        : unlocked
+                            ? 'bg-surface border-slate-700/80'
+                            : 'bg-slate-900/45 border-slate-800/60 opacity-75'}">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl ${rank.badgeBg} border flex items-center justify-center flex-shrink-0 ${rank.id === 'god_tier' ? 'divine-glow' : ''}">
+                            ${getRankTextureSVG(rank.id, 36)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-display font-bold text-sm ${rank.accentClass}">${escapeHtml(rank.name)}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">
+                                    LVL ${rank.minLevel}+
+                                </span>
+                                ${isActive
+                                    ? '<span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">Activ</span>'
+                                    : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(rank.subtitle)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <span class="font-display font-bold text-xs ${unlocked ? 'text-emerald-400' : 'text-amber-300'} block">
+                            ${rank.minXp.toLocaleString('ro-RO')} XP
+                        </span>
+                        <span class="text-[10px] text-slate-500">
+                            ${unlocked ? 'Deblocat' : `${pctToRank}%`}
+                        </span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboard() {
+            const entries = getLeaderboardEntries();
+            const me = entries.find(e => e.isUser) || { position: entries.length, totalXp: state.totalXp };
+            const friendsCount = Array.isArray(state.friends) ? state.friends.length : 0;
+
+            const titleEl = document.getElementById('lb-banner-title');
+            const subEl = document.getElementById('lb-banner-sub');
+            const friendsSummaryEl = document.getElementById('friends-count-summary');
+            const listEl = document.getElementById('leaderboard-list');
+
+            if (titleEl) {
+                titleEl.innerText = `Poziția ta: #${me.position}`;
+            }
+
+            if (subEl) {
+                if (me.position <= 1) {
+                    subEl.innerText = 'Ești pe locul #1 în clasament! Continuă să aduni XP și după 100.000 XP.';
+                } else {
+                    const above = entries[me.position - 2];
+                    const diff = Math.max(1, (above.totalXp - state.totalXp) + 1);
+                    subEl.innerText = `Mai ai ${diff.toLocaleString('ro-RO')} XP până la ${above.name} (#${above.position}).`;
+                }
+            }
+
+            if (friendsSummaryEl) {
+                friendsSummaryEl.innerText = `${friendsCount} ${friendsCount === 1 ? 'prieten adăugat' : 'prieteni adăugați'} • vezi progresul lor aici`;
+            }
+
+            if (!listEl) return;
+            listEl.innerHTML = entries.map(entry => {
+                const posDisplay = entry.position === 1
+                    ? '👑'
+                    : entry.position === 2
+                        ? '🥈'
+                        : entry.position === 3
+                            ? '🥉'
+                            : `#${entry.position}`;
+
+                return `
+                <div class="p-3 rounded-2xl border flex items-center justify-between gap-2.5
+                    ${entry.isUser
+                        ? 'bg-gradient-to-r from-violet-950/60 via-surface to-surface border-violet-500/60 shadow-md'
+                        : entry.isFriend
+                            ? 'bg-surface border-cyan-500/35'
+                            : 'bg-surface border-slate-800/80'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 text-center font-display font-bold text-xs ${entry.position <= 3 ? 'text-base' : 'text-slate-400'} flex-shrink-0">
+                            ${posDisplay}
+                        </span>
+                        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center flex-shrink-0">
+                            ${getRankTextureSVG(entry.rankId, 26)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-display font-bold text-xs ${entry.isUser ? 'text-violet-200' : 'text-white'} truncate">
+                                    ${escapeHtml(entry.name)}
+                                </span>
+                                ${entry.isUser ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-violet-600 text-white">TU</span>' : ''}
+                                ${entry.isFriend ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">PRIETEN</span>' : ''}
+                            </div>
+                            <p class="text-[10px] text-slate-400 truncate">
+                                Lvl ${entry.level} • ${escapeHtml(entry.rankName)}${entry.totalXp >= GOD_TIER_XP ? ' • Post-God Tier' : ''}
+                            </p>
+                        </div>
+                    </div>
+                    <span class="font-display font-bold text-xs text-amber-300 flex-shrink-0">
+                        ${entry.totalXp.toLocaleString('ro-RO')} XP
+                    </span>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function initApp() {
+            setupMobileAppManifest();
+            loadState();
+            syncTimeCycles();
+            populateScheduleHourSelect();
+            updateNotificationButtonLabel();
+            renderAll();
+            checkRemindersNow();
+            setInterval(function() {
+                syncTimeCycles();
+                checkRemindersNow();
+            }, 20000);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+        window.addEventListener('pagehide', saveState);
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                saveState();
+            }
+        });
+
+        // =====================================================================
+        // SUNET, ANIMAȚII XP & NAVIGARE
+        // =====================================================================
+        function playTone(kind) {
+            if (!state.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -11;
+                if (kind === 'xp') {
+                    synth.triggerAttackRelease(['C5', 'G5'], '16n');
+                } else if (kind === 'skip') {
+                    synth.triggerAttackRelease(['D5', 'F#5', 'A5'], '16n');
+                } else if (kind === 'levelup') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '8n', now + 0.3);
+                }
+            } catch (_) {
+                // Ignorăm blocările audio din browser
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            renderHeader();
+            showToast(state.soundEnabled ? 'Sunet activat' : 'Sunet dezactivat');
+        }
+
+        function spawnXpFloater(event, xpAmount, isPositive) {
+            const el = document.createElement('div');
+            el.className = 'xp-floater text-base';
+            el.style.color = isPositive ? '#fde047' : '#94a3b8';
+            el.innerText = isPositive ? `+${xpAmount} XP` : `-${xpAmount} XP`;
+
+            let x = window.innerWidth / 2;
+            let y = window.innerHeight / 2;
+            if (event && typeof event.clientX === 'number' && event.clientX > 0) {
+                x = event.clientX;
+                y = event.clientY;
+            }
+            el.style.left = `${Math.min(Math.max(x - 30, 16), window.innerWidth - 95)}px`;
+            el.style.top = `${Math.max(y - 24, 24)}px`;
+
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1100);
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            const views = {
+                tasks: document.getElementById('view-tasks'),
+                schedule: document.getElementById('view-schedule'),
+                ranks: document.getElementById('view-ranks'),
+                leaderboard: document.getElementById('view-leaderboard')
+            };
+            const navBtns = {
+                tasks: document.getElementById('nav-btn-tasks'),
+                schedule: document.getElementById('nav-btn-schedule'),
+                ranks: document.getElementById('nav-btn-ranks'),
+                leaderboard: document.getElementById('nav-btn-leaderboard')
+            };
+
+            Object.keys(views).forEach(key => {
+                const isTarget = key === tabName;
+                if (views[key]) {
+                    views[key].classList.toggle('hidden', !isTarget);
+                    views[key].classList.toggle('flex', isTarget);
+                }
+                if (navBtns[key]) {
+                    navBtns[key].className = isTarget
+                        ? 'py-2.5 rounded-2xl flex items-center justify-center gap-1 text-[10px] font-display font-bold bg-violet-600/20 text-violet-300 border border-violet-500/40 transition'
+                        : 'py-2.5 rounded-2xl flex items-center justify-center gap-1 text-[10px] font-display font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+                }
+            });
+
+            if (tabName === 'schedule') {
+                renderSchedule();
+            } else if (tabName === 'ranks') {
+                renderRanksGallery();
+            } else if (tabName === 'leaderboard') {
+                renderLeaderboard();
+            }
+        }
+
+        // =====================================================================
+        // RANDARE HEADER, TASK-URI & RANGURI
+        // =====================================================================
+        function renderHeader() {
+            const rank = getCurrentRank(state.totalXp);
+            const lvlInfo = getLevelProgress(state.totalXp);
+            const board = getLeaderboardEntries();
+            const me = board.find(e => e.isUser);
+            const lvlPct = Math.min(100, Math.round((lvlInfo.currentLevelXp / lvlInfo.neededLevelXp) * 100));
+            const godPct = Math.min(100, (state.totalXp / GOD_TIER_XP) * 100);
+
+            document.getElementById('header-rank-badge').innerHTML = getRankTextureSVG(rank.id, 42);
+            document.getElementById('header-rank-name').innerText = rank.name;
+            document.getElementById('header-level-pill').innerText = `LVL ${lvlInfo.level}`;
+            document.getElementById('header-lb-pill').innerText = `#${me ? me.position : 1}`;
+            document.getElementById('header-total-xp').innerText = state.totalXp.toLocaleString('ro-RO');
+
+            document.getElementById('weekly-skip-count').innerText = state.weeklySkipAvailable;
+            document.getElementById('sound-icon').className = state.soundEnabled
+                ? 'fa-solid fa-volume-high text-xs text-violet-300'
+                : 'fa-solid fa-volume-xmark text-xs text-slate-500';
+
+            document.getElementById('lvl-label-num').innerText = lvlInfo.level;
+            document.getElementById('lvl-current-xp').innerText = lvlInfo.currentLevelXp.toLocaleString('ro-RO');
+            document.getElementById('lvl-needed-xp').innerText = lvlInfo.neededLevelXp.toLocaleString('ro-RO');
+            document.getElementById('lvl-progress-bar').style.width = `${lvlPct}%`;
+
+            document.getElementById('god-pct-label').innerText = `${godPct.toFixed(2)}%`;
+            document.getElementById('god-progress-bar').style.width = `${godPct}%`;
+        }
+
+        function renderTasks() {
+            const bigTasks = state.tasks.filter(t => t.type === 'big');
+            const smallTasks = state.tasks.filter(t => t.type === 'small');
+
+            const completedBig = bigTasks.filter(t => t.completed || t.skipped);
+            const completedSmall = smallTasks.filter(t => t.completed || t.skipped);
+
+            const bigXpToday = completedBig.reduce((sum, t) => sum + (t.xp || BIG_TASK_XP), 0);
+            const smallXpToday = completedSmall.reduce((sum, t) => sum + (t.xp || SMALL_TASK_XP), 0);
+            const totalXpToday = bigXpToday + smallXpToday;
+
+            document.getElementById('stat-xp-today').innerText = `${totalXpToday.toLocaleString('ro-RO')} / ${MAX_DAILY_XP.toLocaleString('ro-RO')}`;
+            document.getElementById('stat-streak').innerText = `${state.streak} 🔥`;
+            document.getElementById('stat-skip-status').innerText = state.weeklySkipAvailable > 0 ? '1 Activ' : 'Folosit';
+            document.getElementById('stat-skip-status').className = state.weeklySkipAvailable > 0
+                ? 'font-display font-bold text-sm text-emerald-400'
+                : 'font-display font-bold text-sm text-slate-400';
+
+            document.getElementById('big-tasks-counter').innerText = `${completedBig.length} / ${bigTasks.length} (${bigXpToday} XP)`;
+            document.getElementById('small-tasks-counter').innerText = `${completedSmall.length} / ${smallTasks.length} (${smallXpToday} XP)`;
+
+            document.getElementById('big-tasks-list').innerHTML = bigTasks.length > 0
+                ? bigTasks.map(task => renderTaskCard(task)).join('')
+                : `<p class="text-xs text-slate-500 bg-surface/50 border border-dashed border-slate-800 rounded-2xl p-3.5 text-center">Niciun task mare adăugat încă. Apasă <strong class="text-amber-300">+</strong> pentru a-l scrie.</p>`;
+
+            document.getElementById('small-tasks-list').innerHTML = smallTasks.length > 0
+                ? smallTasks.map(task => renderTaskCard(task)).join('')
+                : `<p class="text-xs text-slate-500 bg-surface/50 border border-dashed border-slate-800 rounded-2xl p-3.5 text-center">Niciun task mic adăugat încă. Apasă <strong class="text-cyan-300">+</strong> pentru a-l scrie.</p>`;
+        }
+
+        function renderTaskCard(task) {
+            const isDone = Boolean(task.completed || task.skipped);
+            const xpVal = task.xp || (task.type === 'big' ? BIG_TASK_XP : SMALL_TASK_XP);
+            const canSkip = !isDone && state.weeklySkipAvailable > 0;
+
+            return `
+            <div onclick="toggleTaskCompletion('${task.id}', event)"
+                class="p-3 rounded-2xl border flex items-center justify-between gap-2.5 cursor-pointer select-none transition active:scale-[0.99]
+                ${isDone
+                    ? 'bg-slate-900/45 border-slate-800/60 opacity-70'
+                    : 'bg-surface hover:bg-surfaceAlt border-slate-800'}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-6 h-6 rounded-lg flex-shrink-0 flex items-center justify-center border-2 transition
+                        ${isDone
+                            ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                            : 'border-slate-600 bg-slate-950/60'}">
+                        ${isDone ? '<i class="fa-solid fa-check text-xs font-bold"></i>' : ''}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-medium truncate ${isDone ? 'line-through text-slate-500' : 'text-slate-100'}">
+                            ${escapeHtml(task.title)}
+                        </p>
+                        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span class="font-display font-bold text-[11px] ${isDone ? 'text-slate-500' : 'text-amber-300'}">
+                                +${xpVal} XP
+                            </span>
+                            ${task.reminderTime
+                                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-semibold"><i class="fa-regular fa-bell mr-1"></i>${escapeHtml(task.reminderTime)}</span>`
+                                : ''}
+                            ${task.skipped
+                                ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">Skip Săptămânal</span>'
+                                : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()">
+                    ${canSkip
+                        ? `<button type="button" onclick="useWeeklySkip('${task.id}', event)" title="Folosește Skip-ul săptămânal (1/săptămână)"
+                            class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[10px] font-display font-bold active:scale-95 transition">
+                            Skip
+                           </button>`
+                        : ''}
+                    <button type="button" onclick="deleteTask('${task.id}')" title="Șterge task"
+                        class="w-8 h-8 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition">
+                        <i class="fa-regular fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        // =====================================================================
+        // ORAR ZILNIC ÎMPĂRȚIT PE ORE
+        // =====================================================================
+        function populateScheduleHourSelect() {
+            const select = document.getElementById('schedule-hour-select');
+            if (!select) return;
+            const options = [];
+            for (let h = 0; h < 24; h++) {
+                const hh = `${String(h).padStart(2, '0')}:00`;
+                options.push(`<option value="${hh}">${hh}</option>`);
+            }
+            select.innerHTML = options.join('');
+            select.value = '09:00';
+        }
+
+        function openAddScheduleModal(presetHour = '') {
+            populateScheduleHourSelect();
+            const select = document.getElementById('schedule-hour-select');
+            const input = document.getElementById('schedule-activity-input');
+            if (presetHour) {
+                select.value = presetHour;
+                const existing = state.scheduleSlots.find(s => s.hour === presetHour);
+                input.value = existing ? existing.activity : '';
+            } else {
+                input.value = '';
+            }
+
+            const modal = document.getElementById('add-schedule-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 80);
+        }
+
+        function closeAddScheduleModal() {
+            const modal = document.getElementById('add-schedule-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddScheduleSubmit(event) {
+            event.preventDefault();
+            const hour = document.getElementById('schedule-hour-select').value;
+            const activity = document.getElementById('schedule-activity-input').value.trim();
+            if (!hour || !activity) return;
+
+            if (!Array.isArray(state.scheduleSlots)) {
+                state.scheduleSlots = createDefaultScheduleSlots();
+            }
+
+            const idx = state.scheduleSlots.findIndex(s => s.hour === hour);
+            if (idx >= 0) {
+                state.scheduleSlots[idx].activity = activity;
+                state.scheduleSlots[idx].reminderEnabled = true;
+                state.scheduleSlots[idx].lastNotifiedDate = '';
+            } else {
+                state.scheduleSlots.push({
+                    id: `hr_${hour.replace(':', '')}`,
+                    hour,
+                    activity,
+                    reminderEnabled: true,
+                    lastNotifiedDate: ''
+                });
+                state.scheduleSlots.sort((a, b) => a.hour.localeCompare(b.hour));
+            }
+
+            saveState();
+            closeAddScheduleModal();
+            renderSchedule();
+            showToast(`Orar salvat pentru ora ${hour}!`);
+        }
+
+        function toggleScheduleSlotReminder(slotId) {
+            const slot = state.scheduleSlots.find(s => s.id === slotId);
+            if (!slot) return;
+            slot.reminderEnabled = !slot.reminderEnabled;
+            saveState();
+            renderSchedule();
+            showToast(slot.reminderEnabled ? `Reminder activat la ${slot.hour}` : `Reminder oprit la ${slot.hour}`);
+        }
+
+        function clearScheduleSlot(slotId) {
+            const slot = state.scheduleSlots.find(s => s.id === slotId);
+            if (!slot) return;
+            slot.activity = '';
+            slot.lastNotifiedDate = '';
+            saveState();
+            renderSchedule();
+            showToast(`Ora ${slot.hour} a fost eliberată.`);
+        }
+
+        function renderSchedule() {
+            const container = document.getElementById('hourly-schedule-list');
+            if (!container) return;
+
+            const slots = Array.isArray(state.scheduleSlots) && state.scheduleSlots.length > 0
+                ? [...state.scheduleSlots].sort((a, b) => a.hour.localeCompare(b.hour))
+                : createDefaultScheduleSlots();
+
+            const now = new Date();
+            const currentHourStr = `${String(now.getHours()).padStart(2, '0')}:00`;
+
+            container.innerHTML = slots.map(slot => {
+                const hasActivity = Boolean(slot.activity && slot.activity.trim());
+                const isCurrentHour = slot.hour === currentHourStr;
+
+                return `
+                <div class="p-3 rounded-2xl border flex items-center justify-between gap-2.5 transition
+                    ${isCurrentHour
+                        ? 'bg-gradient-to-r from-cyan-950/50 via-surface to-surface border-cyan-400/60'
+                        : 'bg-surface border-slate-800/90'}">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="font-display font-bold text-xs px-2.5 py-1.5 rounded-xl flex-shrink-0
+                            ${isCurrentHour
+                                ? 'bg-cyan-400 text-slate-950'
+                                : 'bg-slate-950 text-cyan-300 border border-slate-800'}">
+                            ${escapeHtml(slot.hour)}
+                        </span>
+                        <div class="min-w-0">
+                            ${hasActivity
+                                ? `<p class="text-xs sm:text-sm font-medium text-white truncate">${escapeHtml(slot.activity)}</p>
+                                   <p class="text-[10px] ${slot.reminderEnabled ? 'text-emerald-400' : 'text-slate-500'} mt-0.5">
+                                    <i class="fa-regular fa-bell mr-1"></i>${slot.reminderEnabled ? 'Reminder activ la ora fixă' : 'Reminder oprit'}
+                                   </p>`
+                                : `<button type="button" onclick="openAddScheduleModal('${slot.hour}')"
+                                    class="text-xs text-slate-500 hover:text-cyan-300 transition text-left">
+                                    + Adaugă activitate pentru ${escapeHtml(slot.hour)}
+                                   </button>`}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" onclick="openAddScheduleModal('${slot.hour}')" title="Editează ora"
+                            class="w-8 h-8 rounded-xl text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 flex items-center justify-center transition">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        ${hasActivity
+                            ? `<button type="button" onclick="toggleScheduleSlotReminder('${slot.id}')" title="Comută reminder"
+                                class="w-8 h-8 rounded-xl ${slot.reminderEnabled ? 'text-amber-300 bg-amber-500/10' : 'text-slate-500 hover:text-slate-300'} flex items-center justify-center transition">
+                                <i class="fa-solid fa-bell text-xs"></i>
+                               </button>
+                               <button type="button" onclick="clearScheduleSlot('${slot.id}')" title="Șterge activitatea"
+                                class="w-8 h-8 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                               </button>`
+                            : ''}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // ACȚIUNI TASK-URI, SKIP SĂPTĂMÂNAL & MODALE
+        // =====================================================================
+        function applyXpDelta(deltaXp) {
+            const prevRank = getCurrentRank(state.totalXp);
+            const prevLvl = getLevelProgress(state.totalXp).level;
+            const prevPos = getLeaderboardEntries().find(e => e.isUser).position;
+
+            state.totalXp = Math.max(0, state.totalXp + deltaXp);
+
+            const nextRank = getCurrentRank(state.totalXp);
+            const nextLvlInfo = getLevelProgress(state.totalXp);
+            const nextPos = getLeaderboardEntries().find(e => e.isUser).position;
+
+            if (deltaXp > 0 && nextPos < prevPos && nextLvlInfo.level === prevLvl) {
+                showToast(`Ai urcat pe locul #${nextPos} în clasament!`);
+            }
+
+            if (deltaXp > 0 && (nextLvlInfo.level > prevLvl || nextRank.minXp > prevRank.minXp)) {
+                playTone('levelup');
+                document.getElementById('levelup-badge-box').innerHTML = getRankTextureSVG(nextRank.id, 68);
+                document.getElementById('levelup-heading').innerText = nextRank.minXp > prevRank.minXp ? `RANG ${nextRank.name.toUpperCase()}!` : 'LEVEL UP!';
+                document.getElementById('levelup-lvl-val').innerText = nextLvlInfo.level;
+                document.getElementById('levelup-rank-val').innerText = nextRank.name;
+
+                const modal = document.getElementById('levelup-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function toggleTaskCompletion(taskId, event) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const xpVal = task.xp || (task.type === 'big' ? BIG_TASK_XP : SMALL_TASK_XP);
+            const wasDone = Boolean(task.completed || task.skipped);
+
+            if (!wasDone) {
+                task.completed = true;
+                task.skipped = false;
+                applyXpDelta(xpVal);
+                spawnXpFloater(event, xpVal, true);
+                playTone('xp');
+            } else {
+                if (task.skipped) {
+                    state.weeklySkipAvailable = Math.min(1, state.weeklySkipAvailable + 1);
+                }
+                task.completed = false;
+                task.skipped = false;
+                applyXpDelta(-xpVal);
+                spawnXpFloater(event, xpVal, false);
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function useWeeklySkip(taskId, event) {
+            if (state.weeklySkipAvailable <= 0) {
+                showToast('Ai folosit deja Skip-ul din această săptămână.');
+                return;
+            }
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task || task.completed || task.skipped) return;
+
+            const xpVal = task.xp || (task.type === 'big' ? BIG_TASK_XP : SMALL_TASK_XP);
+            state.weeklySkipAvailable -= 1;
+            task.skipped = true;
+            task.completed = true;
+
+            applyXpDelta(xpVal);
+            spawnXpFloater(event, xpVal, true);
+            playTone('skip');
+            saveState();
+            renderAll();
+            showToast('Skip săptămânal folosit! XP acordat.');
+        }
+
+        function openAddTaskModal(type) {
+            const isBig = type === 'big';
+            const count = state.tasks.filter(t => t.type === type).length;
+            const maxCount = isBig ? MAX_BIG_TASKS : MAX_SMALL_TASKS;
+            const xpPerTask = isBig ? BIG_TASK_XP : SMALL_TASK_XP;
+
+            document.getElementById('add-task-type').value = isBig ? 'big' : 'small';
+            document.getElementById('add-task-slot-info').innerText =
+                `Sloturi ${isBig ? 'Task-uri Mari' : 'Task-uri Mici'}: ${count} / ${maxCount} (${xpPerTask} XP / task)`;
+            document.getElementById('new-task-title').value = '';
+            document.getElementById('new-task-reminder-time').value = '';
+
+            const modal = document.getElementById('add-task-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('new-task-title').focus(), 80);
+        }
+
+        function closeAddTaskModal() {
+            const modal = document.getElementById('add-task-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddTaskSubmit(event) {
+            event.preventDefault();
+            const type = document.getElementById('add-task-type').value === 'big' ? 'big' : 'small';
+            const title = document.getElementById('new-task-title').value.trim();
+            const reminderTime = document.getElementById('new-task-reminder-time').value || '';
+            if (!title) return;
+
+            const maxCount = type === 'big' ? MAX_BIG_TASKS : MAX_SMALL_TASKS;
+            const currentCount = state.tasks.filter(t => t.type === type).length;
+            if (currentCount >= maxCount) {
+                showToast(`Ai atins limita de ${maxCount} ${type === 'big' ? 'task-uri mari' : 'task-uri mici'} pe zi.`);
+                return;
+            }
+
+            state.tasks.push({
+                id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+                type,
+                xp: type === 'big' ? BIG_TASK_XP : SMALL_TASK_XP,
+                title,
+                reminderTime,
+                remindedToday: false,
+                completed: false,
+                skipped: false
+            });
+
+            saveState();
+            renderAll();
+            closeAddTaskModal();
+            checkRemindersNow();
+            showToast('Task adăugat în programul zilnic!');
+        }
+
+        function deleteTask(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            if (task.completed || task.skipped) {
+                const xpVal = task.xp || (task.type === 'big' ? BIG_TASK_XP : SMALL_TASK_XP);
+                if (task.skipped) {
+                    state.weeklySkipAvailable = Math.min(1, state.weeklySkipAvailable + 1);
+                }
+                applyXpDelta(-xpVal);
+            }
+
+            state.tasks = state.tasks.filter(t => t.id !== taskId);
+            saveState();
+            renderAll();
+            showToast('Task șters.');
+        }
+
+        function openHeroProfileModal() {
+            document.getElementById('hero-name-input').value = state.heroName || 'Erou Zilnic';
+            const modal = document.getElementById('hero-profile-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeHeroProfileModal() {
+            const modal = document.getElementById('hero-profile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveHeroProfile(event) {
+            event.preventDefault();
+            const val = document.getElementById('hero-name-input').value.trim();
+            if (val) {
+                state.heroName = val;
+                saveState();
+                renderAll();
+                showToast('Profilul a fost salvat.');
+            }
+            closeHeroProfileModal();
+        }
+
+        function openNewDayModal() {
+            const modal = document.getElementById('newday-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewDayModal() {
+            const modal = document.getElementById('newday-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmNewDay() {
+            const hadProgress = state.tasks.some(t => t.completed || t.skipped);
+            if (hadProgress) {
+                state.streak += 1;
+            }
+            state.tasks.forEach(t => {
+                t.completed = false;
+                t.skipped = false;
+            });
+            state.lastActiveDate = new Date().toDateString();
+            saveState();
+            renderAll();
+            closeNewDayModal();
+            showToast('Zi nouă începută!');
+        }
+
+        function closeLevelUpModal() {
+            const modal = document.getElementById('levelup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text || '');
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

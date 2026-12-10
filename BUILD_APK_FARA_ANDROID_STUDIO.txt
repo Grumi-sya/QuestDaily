@@ -1,0 +1,14 @@
+BUILD APK FARA ANDROID STUDIO
+
+Acest proiect include un workflow GitHub Actions care poate construi APK-ul in cloud.
+Nu ai nevoie de Android Studio, dar ai nevoie de un cont GitHub si sa incarci proiectul intr-un repository.
+
+Pasi:
+1. Creeaza un repository nou pe GitHub.
+2. Incarca toate fisierele si folderele din acest proiect (inclusiv folderul ascuns .github).
+3. Deschide repository-ul -> Actions.
+4. Alege workflow-ul "Build QuestDaily APK" si apasa "Run workflow".
+5. Dupa ce rularea se termina cu succes, deschide rularea respectiva si descarca artifact-ul "QuestDaily-debug-apk".
+6. Dezarhiveaza artifact-ul; in interior este app-debug.apk. Transfera-l pe telefon si instaleaza-l.
+
+APK-ul este unul debug, potrivit pentru instalare si testare personala. HTML-ul original este inclus in assets.
